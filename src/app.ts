@@ -16,9 +16,8 @@ export type AppOptions = {
 /** The composition root: the only place that knows every layer. */
 export function createApp({ db, now = () => new Date() }: AppOptions) {
   const photographers = createPhotographersRepo(db);
-  const galleries = createGalleryService(createGalleriesRepo(db));
+  const galleries = createGalleryService(createGalleriesRepo(db), now);
   const identity = requireUser((id) => photographers.exists(id));
-  void now; // used by later specs (002, 003)
 
   const app = express();
   app.use(express.json());
