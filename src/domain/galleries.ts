@@ -22,6 +22,7 @@ export type NewGallery = {
 export type GalleryStore = {
   listByOwner(ownerId: string): Gallery[];
   insert(gallery: NewGallery): Gallery;
+  publishOwned(id: number, ownerId: string, publishedAt: string): Gallery | null;
 };
 
 export function createGalleryService(store: GalleryStore, now: () => Date = () => new Date()) {
@@ -44,6 +45,20 @@ export function createGalleryService(store: GalleryStore, now: () => Date = () =
         createdAt: now().toISOString(),
         publishedAt: null,
       });
+    },
+    /** Spec 003: publish a gallery owned by the caller. */
+    publish(ownerId: string, id: number): Gallery {
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(404, 'GALLERY_NOT_FOUND');
+      }
+
+      const published = store.publishOwned(id, ownerId, now().toISOString());
+
+      if (!published) {
+        throw new AppError(404, 'GALLERY_NOT_FOUND');
+      }
+
+      return published;
     },
   };
 }

@@ -31,6 +31,12 @@ export function galleriesRoutes(service: GalleryService, requireUser: RequestHan
     const created = service.create(res.locals.userId, name);
     res.status(201).json(created);
   });
+  // Spec 003: publish a gallery
+  router.post('/api/galleries/:id/publish', requireUser, (req, res) => {
+    const id = Number(req.params.id);
+    const published = service.publish(res.locals.userId, id);
+    res.json(published);
+  });
 
   return router;
 }

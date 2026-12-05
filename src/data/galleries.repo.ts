@@ -43,6 +43,18 @@ export function createGalleriesRepo(db: Db): GalleriesRepo {
      VALUES (?, ?, ?, ?, ?)
      RETURNING id, name, status, created_at, published_at`,
   );
+    const publishGallery = db.prepare(
+    `UPDATE galleries
+     SET status = 'published', published_at = ?
+     WHERE id = ? AND owner_id = ? AND status = 'draft'
+     RETURNING id, name, status, created_at, published_at`,
+  );
+
+  const galleryByIdAndOwner = db.prepare(
+    `SELECT id, name, status, created_at, published_at
+     FROM galleries
+     WHERE id = ? AND owner_id = ?`,
+  );
 
   return {
     listByOwner(ownerId) {
@@ -65,6 +77,17 @@ export function createGalleriesRepo(db: Db): GalleriesRepo {
         }
         throw err;
       }
+    },
+        publishOwned(id: number, ownerId: string, publishedAt: string): Gallery | null {
+      const updated = publishGallery.get(publishedAt, id, ownerId) as GalleryRow | undefined;
+
+      if (updated) {
+        return toGallery(updated);
+      }
+
+      const existing = galleryByIdAndOwner.get(id, ownerId) as GalleryRow | undefined;
+
+      return existing ? toGallery(existing) : null;
     },
   };
 }
